@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Bruno Porto - Financiamento Imobiliário</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6b0f7c 0%, #4a0e5c 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ffd166 0%, #ffb347 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: #4a0e5c;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .header-text p {
+            font-size: 16px;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .profile-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #6b0f7c;
+            box-shadow: 0 0 0 3px rgba(107,15,124,0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #6b0f7c;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            text-transform: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-simular {
+            background: linear-gradient(135deg, #6b0f7c 0%, #4a0e5c 100%);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-simular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(107,15,124,0.4);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .resultado h3 {
+            color: #4a0e5c;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 2px solid #6b0f7c;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(107,15,124,0.1);
+        }
+
+        .info-card .label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .info-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .total-imovel {
+            background: linear-gradient(135deg, #6b0f7c 0%, #4a0e5c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .total-imovel .label {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .total-imovel .value {
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37,211,102,0.3);
+        }
+
+        .btn-whatsapp img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .aviso {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 10px;
+            padding: 12px;
+            background: #f8d7da;
+            border-radius: 10px;
+            display: none;
+            border-left: 4px solid #dc3545;
+        }
+
+        .aviso.show {
+            display: block;
+        }
+
+        .footer {
+            background: #f1f1f1;
+            padding: 15px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #ddd;
+        }
+
+        .footer a {
+            color: #6b0f7c;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .header-text h1 {
+                font-size: 24px;
+            }
+            .content {
+                padding: 20px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">BP</div>
+            <div class="header-text">
+                <h1>BRUNO PORTO</h1>
+                <p>Especialista em Crédito Imobiliário</p>
+            </div>
+            <div class="profile-badge">
+                ⚡ Simule seu financiamento
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="form-group">
+                <label for="renda">💰 Renda Familiar Mensal</label>
+                <select id="renda" required>
+                    <option value="">Selecione sua renda</option>
+                </select>
+            </div>
+
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="dependentes">
+                    <label for="dependentes">👪 Possui dependentes</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="fgts">
+                    <label for="fgts">⏳ Mais de 3 anos de FGTS</label>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label for="entrada">💰 Valor de Entrada + FGTS (R$)</label>
+                <input type="number" id="entrada" min="0" step="1000" placeholder="Ex: 30000">
+            </div>
+
+            <button class="btn-simular" onclick="simular()">🔍 Calcular financiamento</button>
+
+            <div id="resultado" class="resultado" style="display: none;">
+                <h3>📋 Resultado da simulação</h3>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="label">Subsídio</div>
+                        <div class="value" id="subsidio">R$ 0,00</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">Financiamento</div>
+                        <div class="value" id="financiamento">R$ 0,00</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">1ª Prestação</div>
+                        <div class="value" id="prestacao">R$ 0,00</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">Taxa de Juros</div>
+                        <div class="value" id="juros">0,00%</div>
+                    </div>
+                </div>
+
+                <div class="total-imovel">
+                    <div class="label">Valor total do imóvel (subsídio + financiamento)</div>
+                    <div class="value" id="total">R$ 0,00</div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="label">Valor de avaliação máximo</div>
+                        <div class="value" id="avaliacao">R$ 0,00</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">Sua entrada</div>
+                        <div class="value" id="valorEntrada">R$ 0,00</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">Saldo a financiar</div>
+                        <div class="value" id="saldo">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div id="mensagem" class="aviso"></div>
+
+                <a href="#" id="whatsappLink" class="btn-whatsapp" target="_blank">
+                    <img src="https://img.icons8.com/color/48/000000/whatsapp--v1.png" alt="WhatsApp">
+                    Enviar simulação para Bruno Porto
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2025 Bruno Porto - Especialista em Crédito Imobiliário | <a href="#">Instagram</a> | <a href="#">LinkedIn</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Dados extraídos da planilha
+        const dados = {
+            sem_redutor: {},
+            com_redutor: {}
+        };
+
+        function addSemRedutor(renda, com_dep, financiamento, sem_dep, prestacao, avaliacao, juros) {
+            dados.sem_redutor[renda] = {
+                com_dep: com_dep === null ? null : com_dep,
+                financiamento: financiamento,
+                sem_dep: sem_dep === null ? null : sem_dep,
+                prestacao: prestacao,
+                avaliacao: avaliacao,
+                juros: juros
+            };
+        }
+
+        function addComRedutor(renda, com_dep, financiamento, sem_dep, prestacao, avaliacao, juros) {
+            dados.com_redutor[renda] = {
+                com_dep: com_dep === null ? null : com_dep,
+                financiamento: financiamento,
+                sem_dep: sem_dep === null ? null : sem_dep,
+                prestacao: prestacao,
+                avaliacao: avaliacao,
+                juros: juros
+            };
+        }
+
+        // Preenchendo dados da tabela SEM REDUTOR (alguns exemplos)
+        addSemRedutor(1000, 55000, 56132.6, 16500, 300, 275000, 0.0475);
+        addSemRedutor(2000, 52794, 116174, 15838, 600, 275000, 0.0475);
+        addSemRedutor(3000, 15822, 156160, 4746, 900, 275000, 0.055);
+        addSemRedutor(4000, 2149, 198880, 644, 1200, 275000, 0.06);
+        addSemRedutor(5000, null, 197915, null, 1500, 350000, 0.0816);
+        addSemRedutor(6000, null, 238859, null, 1800, 350000, 0.0816);
+        addSemRedutor(7000, null, 279803, null, 2100, 350000, 0.0816);
+        addSemRedutor(8000, null, 280000, null, 2101.44, 350000, 0.0816);
+        addSemRedutor(9000, null, 303226, null, 2700, 500000, 0.1);
+        addSemRedutor(10000, null, 337690, null, 3000, 500000, 0.1);
+
+        // Preenchendo dados da tabela COM REDUTOR
+        addComRedutor(1000, 55000, 59840.8, 16500, 300, 275000, 0.0425);
+        addComRedutor(2000, 52078, 123849, 15623, 600, 275000, 0.0425);
+        addComRedutor(3000, 15523, 165954, 4656, 900, 275000, 0.05);
+        addComRedutor(4000, 2099, 210923, 629, 1200, 275000, 0.055);
+        addComRedutor(5000, null, 208205, null, 1500, 350000, 0.0766);
+        addComRedutor(6000, null, 251277, null, 1800, 350000, 0.0766);
+        addComRedutor(7000, null, 280000, null, 2000.05, 350000, 0.0766);
+        addComRedutor(8000, null, 280000, null, 2000.05, 350000, 0.0766);
+
+        // Preencher o select com as rendas disponíveis
+        window.onload = function() {
+            const select = document.getElementById('renda');
+            const rendas = Object.keys(dados.sem_redutor).sort((a,b) => a - b);
+            rendas.forEach(renda => {
+                const option = document.createElement('option');
+                option.value = renda;
+                option.textContent = 'R$ ' + Number(renda).toLocaleString('pt-BR');
+                select.appendChild(option);
+            });
+        };
+
+        function simular() {
+            const renda = document.getElementById('renda').value;
+            const temDependentes = document.getElementById('dependentes').checked;
+            const temFGTS = document.getElementById('fgts').checked;
+            const entrada = parseFloat(document.getElementById('entrada').value) || 0;
+            const mensagemDiv = document.getElementById('mensagem');
+            mensagemDiv.classList.remove('show');
+            mensagemDiv.innerHTML = '';
+
+            if (!renda) {
+                alert('Por favor, selecione uma renda.');
+                return;
+            }
+
+            // Escolher a tabela
+            let tabela;
+            if (temFGTS && dados.com_redutor[renda]) {
+                tabela = dados.com_redutor;
+            } else {
+                tabela = dados.sem_redutor;
+                if (!tabela[renda]) {
+                    mensagemDiv.innerHTML = 'Renda não encontrada na tabela sem redutor.';
+                    mensagemDiv.classList.add('show');
+                    document.getElementById('resultado').style.display = 'none';
+                    return;
+                }
+            }
+
+            const info = tabela[renda];
+            
+            // Determinar subsídio
+            let subsidio;
+            let mensagem = '';
+            if (temDependentes) {
+                if (info.com_dep !== null) {
+                    subsidio = info.com_dep;
+                } else {
+                    subsidio = 0;
+                    mensagem = 'Para esta renda, não há subsídio para dependentes.';
+                }
+            } else {
+                if (info.sem_dep !== null) {
+                    subsidio = info.sem_dep;
+                } else {
+                    subsidio = 0;
+                    mensagem = 'Para esta renda, não há subsídio sem dependentes.';
+                }
+            }
+
+            if (mensagem) {
+                mensagemDiv.innerHTML = mensagem;
+                mensagemDiv.classList.add('show');
+            }
+
+            const financiamento = info.financiamento;
+            const prestacao = info.prestacao;
+            const avaliacao = info.avaliacao;
+            const juros = (info.juros * 100).toFixed(2) + '%';
+            const total = subsidio + financiamento;
+            const saldo = total - entrada;
+
+            // Formatar valores
+            document.getElementById('subsidio').innerHTML = formatMoney(subsidio);
+            document.getElementById('financiamento').innerHTML = formatMoney(financiamento);
+            document.getElementById('prestacao').innerHTML = formatMoney(prestacao);
+            document.getElementById('total').innerHTML = formatMoney(total);
+            document.getElementById('avaliacao').innerHTML = formatMoney(avaliacao);
+            document.getElementById('juros').innerHTML = juros;
+            document.getElementById('valorEntrada').innerHTML = formatMoney(entrada);
+            document.getElementById('saldo').innerHTML = formatMoney(saldo);
+
+            // Atualizar link do WhatsApp
+            const mensagemWhats = gerarMensagemWhats(renda, temDependentes, temFGTS, entrada, subsidio, financiamento, prestacao, total, avaliacao, juros, saldo);
+            const link = document.getElementById('whatsappLink');
+            link.href = `https://wa.me/5511916656764?text=${encodeURIComponent(mensagemWhats)}`;
+
+            document.getElementById('resultado').style.display = 'block';
+        }
+
+        function formatMoney(valor) {
+            return 'R$ ' + valor.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function gerarMensagemWhats(renda, dependentes, fgts, entrada, subsidio, financiamento, prestacao, total, avaliacao, juros, saldo) {
+            return `🏠 *SIMULAÇÃO DE FINANCIAMENTO - BRUNO PORTO*
+
+📌 *Dados informados:*
+• Renda: R$ ${Number(renda).toLocaleString('pt-BR')}
+• Dependentes: ${dependentes ? 'Sim' : 'Não'}
+• +3 anos FGTS: ${fgts ? 'Sim' : 'Não'}
+• Entrada + FGTS: R$ ${entrada.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+
+📊 *Resultado:*
+• Subsídio: R$ ${subsidio.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+• Financiamento: R$ ${financiamento.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+• Total do imóvel: R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+• Primeira prestação: R$ ${prestacao.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+• Taxa de juros: ${juros}
+• Valor de avaliação máximo: R$ ${avaliacao.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+• Saldo após entrada: R$ ${saldo.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+
+💬 *Quer saber mais? Fale com Bruno Porto agora mesmo!*`;
+        }
+    </script>
+</body>
+</html>
